@@ -25,7 +25,6 @@ Globals:
     Runtime: python3.12
     CodeUri: ../serverless/
     MemorySize: 128
-    Role: arn:aws:iam::765340807539:role/LabRole
 
 Resources:
   Api:
@@ -58,6 +57,7 @@ Resources:
   PublicarVenta:
     Type: AWS::Serverless::Function
     Properties:
+      Role: arn:aws:iam::765340807539:role/LabRole
       Handler: flujo.producir
       Timeout: 10
       Environment:
@@ -75,6 +75,7 @@ Resources:
   ProxyServicios:
     Type: AWS::Serverless::Function
     Properties:
+      Role: arn:aws:iam::765340807539:role/LabRole
       Handler: flujo.proxy
       Timeout: 12
       Environment:
@@ -94,6 +95,7 @@ Resources:
   ProcesarVenta:
     Type: AWS::Serverless::Function
     Properties:
+      Role: arn:aws:iam::765340807539:role/LabRole
       Handler: flujo.consumir
       Timeout: 20
       Environment:
