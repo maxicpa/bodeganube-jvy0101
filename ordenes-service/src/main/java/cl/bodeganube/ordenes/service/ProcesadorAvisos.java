@@ -11,10 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-/**
- * Procesamiento asíncrono del aviso (equivale a SQS + Lambda del diseño):
- * crea la orden, controla duplicados y reserva stock fuera del ciclo de la petición HTTP.
- */
+/** Registra el resultado del procesamiento del aviso y de la reserva. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -26,14 +23,28 @@ public class ProcesadorAvisos {
     @Async
     public void procesar(Long avisoId, VentaRequest req) {
         AvisoWebhook aviso = avisoRepo.findById(avisoId).orElseThrow();
+        procesar(aviso, req, false);
+    }
+
+    public void procesarDesdeCola(AvisoWebhook aviso, VentaRequest req) {
+        if (aviso.getEstado() != EstadoAviso.PROCESADO) {
+            procesar(aviso, req, true);
+        }
+    }
+
+    private void procesar(AvisoWebhook aviso, VentaRequest req, boolean desdeCola) {
         try {
-            OrdenResponse orden = ordenService.crear(req);
+            OrdenResponse orden = desdeCola ? ordenService.crearDesdeCola(req) : ordenService.crear(req);
             aviso.setEstado(EstadoAviso.PROCESADO);
             aviso.setDetalle("Orden " + orden.id() + " con estado " + orden.estado());
         } catch (Exception e) {
             log.error("Error procesando el aviso {}", req.externalId(), e);
             aviso.setEstado(EstadoAviso.ERROR);
             aviso.setDetalle(Texto.truncar(e.getMessage(), 500));
+            if (desdeCola) {
+                avisoRepo.save(aviso);
+                throw e;
+            }
         }
         avisoRepo.save(aviso);
     }

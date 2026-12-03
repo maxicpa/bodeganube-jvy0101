@@ -1,0 +1,126 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: BodegaNube EP3 - entrada HTTP y procesamiento asíncrono de ventas
+
+Parameters:
+  SwarmOrigin:
+    Type: String
+    Description: Origen privado del gateway Swarm, p. ej. http://10.0.1.15:8080
+    AllowedPattern: 'http://[^/]+:8080'
+  LambdaSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+  LambdaSecurityGroupIds:
+    Type: List<AWS::EC2::SecurityGroup::Id>
+  WebhookToken:
+    Type: String
+    NoEcho: true
+    MinLength: 24
+  InternalKey:
+    Type: String
+    NoEcho: true
+    MinLength: 24
+
+Globals:
+  Function:
+    Runtime: python3.12
+    CodeUri: ../serverless/
+    MemorySize: 128
+    Role: arn:aws:iam::765340807539:role/LabRole
+
+Resources:
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+
+  VentasFallidas:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub '${AWS::StackName}-ventas-dlq.fifo'
+      FifoQueue: true
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+
+  Ventas:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub '${AWS::StackName}-ventas.fifo'
+      FifoQueue: true
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 120
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt VentasFallidas.Arn
+        maxReceiveCount: 4
+
+  PublicarVenta:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: flujo.producir
+      Timeout: 10
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Ventas
+          WEBHOOK_TOKEN: !Ref WebhookToken
+      Events:
+        Webhook:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /api/webhooks/ventas
+
+  ProxyServicios:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: flujo.proxy
+      Timeout: 12
+      Environment:
+        Variables:
+          GATEWAY_ORIGIN: !Ref SwarmOrigin
+      VpcConfig:
+        SubnetIds: !Ref LambdaSubnetIds
+        SecurityGroupIds: !Ref LambdaSecurityGroupIds
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: ANY
+            Path: /api/{proxy+}
+
+  ProcesarVenta:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: flujo.consumir
+      Timeout: 20
+      Environment:
+        Variables:
+          CALLBACK_ORIGIN: !Ref SwarmOrigin
+          INTERNAL_KEY: !Ref InternalKey
+      VpcConfig:
+        SubnetIds: !Ref LambdaSubnetIds
+        SecurityGroupIds: !Ref LambdaSecurityGroupIds
+      Events:
+        ColaVentas:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt Ventas.Arn
+            BatchSize: 1
+            FunctionResponseTypes: [ReportBatchItemFailures]
+            ScalingConfig:
+              MaximumConcurrency: 5
+
+Outputs:
+  GatewayUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  QueueUrl:
+    Value: !Ref Ventas
+  DeadLetterQueueUrl:
+    Value: !Ref VentasFallidas
+  ProducerName:
+    Value: !Ref PublicarVenta
+  ConsumerName:
+    Value: !Ref ProcesarVenta

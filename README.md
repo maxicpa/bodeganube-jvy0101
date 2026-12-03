@@ -1,6 +1,9 @@
 # BodegaNube – Microservicios
 
-Proyecto de la Evaluación Parcial 2 de JVY0101 (Java: Diseño y Construcción de Soluciones nativas en Nube, Duoc UC).
+Evaluación Parcial 3 de JVY0101 (Java: Diseño y Construcción de Soluciones nativas en Nube, Duoc UC).
+
+- [Prueba 10](docs/PRUEBA-10.md)
+- [CI/CD, Docker Swarm y despliegue en AWS](docs/DESPLIEGUE-EP3.md)
 
 BodegaNube es una plataforma de bodega y despacho para comercios: recibe las ventas de un canal externo, reserva el stock, deja las órdenes listas para el picking y registra el despacho con un número de seguimiento. Está hecha con cuatro microservicios en Spring Boot, cada uno con su propia base de datos PostgreSQL.
 
@@ -13,7 +16,7 @@ BodegaNube es una plataforma de bodega y despacho para comercios: recibe las ven
 
 ## Cómo funciona
 
-1. El canal externo llama al webhook de Órdenes (`POST /api/webhooks/ventas`). Órdenes responde 202 enseguida y procesa el aviso en segundo plano.
+1. El canal externo llama al webhook de Órdenes (`POST /api/webhooks/ventas`). El gateway publica el mensaje en la cola FIFO y responde 202 con un `messageId`. La función consumidora entrega el aviso a Órdenes por una ruta interna.
 2. Órdenes crea la orden (si el `externalId` ya existe, no la duplica) y le pide a Inventario que reserve el stock.
    - Si hay stock, la orden queda `DISPONIBLE_PICKING`.
    - Si no hay, queda `SIN_STOCK` y no aparece para el picking.
@@ -22,38 +25,17 @@ BodegaNube es una plataforma de bodega y despacho para comercios: recibe las ven
 
 Todos los servicios están organizados en capas: `controller`, `service`, `repository` y `model` (más `dto`, `exception` y `config`). El servicio de autenticación firma un JWT y los otros tres lo validan con la misma clave.
 
-## Requisitos
-
-- Java 21
-- Maven 3.9 o superior
-- Docker, para levantar PostgreSQL (o un PostgreSQL local con las 4 bases creadas)
-
 ## Cómo ejecutarlo
 
-```bash
-git clone <URL_DEL_REPOSITORIO>
-cd <carpeta-del-repositorio>
+Requisitos del ensayo local en Windows. Docker Desktop con contenedores Linux y PowerShell 7.
 
-# 1. Base de datos: crea auth_db, inventario_db, ordenes_db y picking_db
-docker compose up -d
-
-# 2. Compilar, ejecutar las pruebas y empaquetar los 4 servicios
-./scripts/build-all.sh
-
-# 3. Levantar cada servicio en una terminal distinta
-# Ejecuta un comando por terminal, siempre desde la carpeta bodeganube:
-mvn -f auth-service/pom.xml spring-boot:run
-mvn -f inventario-service/pom.xml spring-boot:run
-mvn -f ordenes-service/pom.xml spring-boot:run
-mvn -f picking-service/pom.xml spring-boot:run
+```powershell
+docker compose up --build -d
+docker compose ps
+./scripts/prueba-10.ps1
 ```
 
-También se puede correr el `.jar` de cada servicio: `java -jar target/<servicio>-1.0.0.jar`.
-
-Para levantar los 4 de una vez (después de compilar) hay dos scripts: `./scripts/run-all.sh` los deja corriendo en segundo plano (logs en `logs/`) y `./scripts/stop-all.sh` los detiene.
-Cada servicio tiene su documentación en `http://localhost:<puerto>/swagger-ui.html`.
-
-Si el puerto 5432 ya está ocupado, cambia el mapeo en `docker-compose.yml` (por ejemplo `5433:5432`) y arranca los servicios con `DB_URL=jdbc:postgresql://localhost:5433/<base>`.
+Docker Compose construye los cuatro servicios y levanta PostgreSQL, el gateway, ElasticMQ y el consumidor. El único puerto publicado es `127.0.0.1:8080`. Las compilaciones Maven directas requieren Java 21 y Maven 3.9 o superior.
 
 ## Usuarios y datos de prueba
 
@@ -66,9 +48,11 @@ Se crean solos la primera vez que arranca `auth-service` e `inventario-service`.
 
 Catálogo inicial: `SKU-001` (50 unidades), `SKU-002` (30), `SKU-003` (10) y `SKU-004` (5).
 
-## Probar con Postman
+## Colección Postman de EP2
 
-Importa `postman/BodegaNube.postman_collection.json` y ejecuta las carpetas en orden: Autenticación, Inventario, Órdenes y Picking. La colección guarda sola los tokens y los ids, y cada request revisa el código HTTP esperado (200, 201, 202, 204, 400, 401, 403, 404 y 409).
+La colección original usa servicios Java locales con sus puertos directos. Para probar EP3 desde el gateway, usa el script de la prueba 10.
+
+Para un entorno EP2 con puertos directos, importa `postman/BodegaNube.postman_collection.json` y ejecuta las carpetas en orden: Autenticación, Inventario, Órdenes y Picking. La colección guarda sola los tokens y los ids, y cada request revisa el código HTTP esperado (200, 201, 202, 204, 400, 401, 403, 404 y 409).
 
 Los webhooks se procesan en segundo plano, así que conviene esperar un segundo antes de consultar las órdenes.
 
@@ -129,7 +113,7 @@ Los errores se devuelven en formato `ProblemDetail` (RFC 7807), con un mensaje q
 | `WEBHOOK_TOKEN` | `webhook-dev-token` |
 | `INVENTARIO_URL`, `ORDENES_URL` | `http://localhost:8082`, `http://localhost:8083` |
 
-Los valores por defecto son solo para desarrollo local.
+Los valores por defecto son solo para desarrollo local. `DEMO_OPERARIO_PASSWORD` y `DEMO_COMERCIO_PASSWORD` parametrizan las claves iniciales de las cuentas de demostración.
 
 ## Pruebas
 

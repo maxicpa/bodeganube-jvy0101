@@ -1,0 +1,93 @@
+version: "3.8"
+
+x-java-env: &java-env
+  DB_USER: bodega
+  DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD}
+  JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET}
+  INTERNAL_KEY: ${INTERNAL_KEY:?Define INTERNAL_KEY}
+  SPRING_JPA_SHOW_SQL: "false"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: bodega
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD}
+      POSTGRES_DB: auth_db
+    volumes:
+      - bodeganube-data:/var/lib/postgresql/data
+    configs:
+      - source: bd-init
+        target: /docker-entrypoint-initdb.d/init-db.sql
+    deploy:
+      placement:
+        constraints: [node.labels.bodeganube_db == true]
+
+  auth-service:
+    image: ${IMAGE_REPO:?Define IMAGE_REPO}/auth-service:${IMAGE_TAG:?Define IMAGE_TAG}
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      DEMO_OPERARIO_PASSWORD: ${DEMO_OPERARIO_PASSWORD:?Define DEMO_OPERARIO_PASSWORD}
+      DEMO_COMERCIO_PASSWORD: ${DEMO_COMERCIO_PASSWORD:?Define DEMO_COMERCIO_PASSWORD}
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  inventario-service:
+    image: ${IMAGE_REPO:?Define IMAGE_REPO}/inventario-service:${IMAGE_TAG:?Define IMAGE_TAG}
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/inventario_db
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  ordenes-service:
+    image: ${IMAGE_REPO:?Define IMAGE_REPO}/ordenes-service:${IMAGE_TAG:?Define IMAGE_TAG}
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/ordenes_db
+      INVENTARIO_URL: http://inventario-service:8082
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:?Define WEBHOOK_TOKEN}
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  picking-service:
+    image: ${IMAGE_REPO:?Define IMAGE_REPO}/picking-service:${IMAGE_TAG:?Define IMAGE_TAG}
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/picking_db
+      INVENTARIO_URL: http://inventario-service:8082
+      ORDENES_URL: http://ordenes-service:8083
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  gateway:
+    image: ${IMAGE_REPO:?Define IMAGE_REPO}/gateway:${IMAGE_TAG:?Define IMAGE_TAG}
+    environment:
+      PRIVATE_CALLBACK: "true"
+    ports:
+      - target: 8080
+        published: ${GATEWAY_PORT:-8080}
+        protocol: tcp
+        mode: ingress
+    deploy:
+      replicas: 1
+
+configs:
+  bd-init:
+    file: ./docker/init-db.sql
+
+volumes:
+  bodeganube-data:

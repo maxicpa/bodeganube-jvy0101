@@ -5,3 +5,9 @@ target/
 *.log
 .env
 logs/
+__pycache__/
+.aws-sam/
+.env.*
+evidencia/
+video/
+EP3_JVY0101_Estudiante.pdf

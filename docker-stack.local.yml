@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  gateway:
+    environment:
+      SQS_ENDPOINT_URL: http://cola:9324
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_DEFAULT_REGION: us-east-1
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:?Define WEBHOOK_TOKEN}
+  cola:
+    image: softwaremill/elasticmq-native:1.6.14
+    configs:
+      - source: sqs-local
+        target: /opt/elasticmq.conf
+  worker:
+    image: ${IMAGE_REPO:?Define IMAGE_REPO}/gateway:${IMAGE_TAG:?Define IMAGE_TAG}
+    command: ["python", "-u", "local.py", "worker"]
+    environment:
+      SQS_ENDPOINT_URL: http://cola:9324
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_DEFAULT_REGION: us-east-1
+      CALLBACK_ORIGIN: http://gateway:8080
+      INTERNAL_KEY: ${INTERNAL_KEY:?Define INTERNAL_KEY}
+
+configs:
+  sqs-local:
+    file: ./docker/elasticmq.conf

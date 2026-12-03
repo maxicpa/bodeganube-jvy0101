@@ -37,9 +37,21 @@ public class OrdenService {
      * una transacción de base de datos abierta.
      */
     public OrdenResponse crear(VentaRequest req) {
+        return crear(req, false);
+    }
+
+    public OrdenResponse crearDesdeCola(VentaRequest req) {
+        return crear(req, true);
+    }
+
+    private OrdenResponse crear(VentaRequest req, boolean recuperarReservaPendiente) {
         Optional<Orden> existente = ordenRepo.findWithItemsByExternalId(req.externalId());
         if (existente.isPresent()) {
-            return aDto(existente.get());
+            Orden orden = existente.get();
+            if (recuperarReservaPendiente && orden.getEstado() == EstadoOrden.PENDIENTE_RESERVA) {
+                return aDto(reservarYActualizar(orden));
+            }
+            return aDto(orden);
         }
 
         Orden nueva = new Orden();

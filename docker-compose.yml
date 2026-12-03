@@ -1,16 +1,97 @@
+x-java-env: &java-env
+  DB_USER: bodega
+  DB_PASSWORD: ${DB_PASSWORD:-bodega}
+  JWT_SECRET: ${JWT_SECRET:-bodeganube-clave-secreta-de-desarrollo-minimo-32-bytes}
+  INTERNAL_KEY: ${INTERNAL_KEY:-bodeganube-internal-dev}
+  SPRING_JPA_SHOW_SQL: "false"
+
 services:
   postgres:
     image: postgres:16
-    container_name: bodeganube-db
     environment:
       POSTGRES_USER: bodega
-      POSTGRES_PASSWORD: bodega
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bodega}
       POSTGRES_DB: auth_db
-    ports:
-      - "5432:5432"
     volumes:
       - bodeganube-data:/var/lib/postgresql/data
-      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bodega -d picking_db -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  auth-service:
+    build: ./auth-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      DEMO_OPERARIO_PASSWORD: ${DEMO_OPERARIO_PASSWORD:-Operario123}
+      DEMO_COMERCIO_PASSWORD: ${DEMO_COMERCIO_PASSWORD:-Comercio123}
+
+  inventario-service:
+    build: ./inventario-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/inventario_db
+
+  ordenes-service:
+    build: ./ordenes-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/ordenes_db
+      INVENTARIO_URL: http://inventario-service:8082
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:-webhook-dev-token}
+
+  picking-service:
+    build: ./picking-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/picking_db
+      INVENTARIO_URL: http://inventario-service:8082
+      ORDENES_URL: http://ordenes-service:8083
+
+  cola:
+    image: softwaremill/elasticmq-native:1.6.14
+    volumes:
+      - ./docker/elasticmq.conf:/opt/elasticmq.conf:ro
+  gateway:
+    build: ./serverless
+    environment:
+      &sqs-env
+      SQS_ENDPOINT_URL: http://cola:9324
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_DEFAULT_REGION: us-east-1
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:-webhook-dev-token}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [cola]
+  worker:
+    build: ./serverless
+    command: ["python", "-u", "local.py", "worker"]
+    environment:
+      <<: *sqs-env
+      CALLBACK_ORIGIN: http://ordenes-service:8083
+      INTERNAL_KEY: ${INTERNAL_KEY:-bodeganube-internal-dev}
+    depends_on: [cola, ordenes-service]
+    restart: on-failure
 
 volumes:
   bodeganube-data:

@@ -23,17 +23,28 @@ public class WebhookService {
         if (avisoRepo.existsByExternalId(req.externalId())) {
             return new WebhookAck(req.externalId(), "DUPLICADO");
         }
-        AvisoWebhook aviso = new AvisoWebhook();
-        aviso.setExternalId(req.externalId());
-        aviso.setComercioId(req.comercioId());
-        aviso.setEstado(EstadoAviso.RECIBIDO);
+        AvisoWebhook aviso;
         try {
-            aviso = avisoRepo.saveAndFlush(aviso);
+            aviso = registrar(req);
         } catch (DataIntegrityViolationException e) {
             return new WebhookAck(req.externalId(), "DUPLICADO");
         }
         procesador.procesar(aviso.getId(), req);
         return new WebhookAck(req.externalId(), "RECIBIDO");
+    }
+
+    public void procesarDesdeCola(VentaRequest req) {
+        AvisoWebhook aviso = avisoRepo.findByExternalId(req.externalId())
+                .orElseGet(() -> registrar(req));
+        procesador.procesarDesdeCola(aviso, req);
+    }
+
+    private AvisoWebhook registrar(VentaRequest req) {
+        AvisoWebhook aviso = new AvisoWebhook();
+        aviso.setExternalId(req.externalId());
+        aviso.setComercioId(req.comercioId());
+        aviso.setEstado(EstadoAviso.RECIBIDO);
+        return avisoRepo.saveAndFlush(aviso);
     }
 
     public List<AvisoResponse> listarAvisos() {

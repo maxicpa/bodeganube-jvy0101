@@ -5,6 +5,7 @@ import cl.bodeganube.auth.model.Rol;
 import cl.bodeganube.auth.model.Usuario;
 import cl.bodeganube.auth.repository.ComercioRepository;
 import cl.bodeganube.auth.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,7 +16,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class DataInitializer {
 
     @Bean
-    CommandLineRunner semilla(UsuarioRepository usuarios, ComercioRepository comercios, PasswordEncoder encoder) {
+    CommandLineRunner semilla(UsuarioRepository usuarios, ComercioRepository comercios, PasswordEncoder encoder,
+                              @Value("${DEMO_OPERARIO_PASSWORD:Operario123}") String claveOperario,
+                              @Value("${DEMO_COMERCIO_PASSWORD:Comercio123}") String claveComercio) {
         return args -> {
             if (usuarios.count() > 0) {
                 return;
@@ -25,8 +28,8 @@ public class DataInitializer {
             demo.setRut("76.123.456-7");
             comercios.save(demo);
 
-            usuarios.save(usuario("Operario Bodega", "operario@bodeganube.cl", "Operario123", Rol.OPERARIO, null, encoder));
-            usuarios.save(usuario("Tienda Demo", "tienda@demo.cl", "Comercio123", Rol.COMERCIO, demo, encoder));
+            usuarios.save(usuario("Operario Bodega", "operario@bodeganube.cl", claveOperario, Rol.OPERARIO, null, encoder));
+            usuarios.save(usuario("Tienda Demo", "tienda@demo.cl", claveComercio, Rol.COMERCIO, demo, encoder));
         };
     }
 
