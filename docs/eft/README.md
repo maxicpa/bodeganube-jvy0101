@@ -1,6 +1,5 @@
 # BodegaNube · Evaluación Final Transversal
 
-- [Diagrama de arquitectura para AVA](BodegaNube-Arquitectura.png) y [original editable en Draw.io](BodegaNube-Arquitectura.drawio).
 - [Comandos y rutas para la verificación](../VERIFICACION-EFT.md).
 - [CRUD y respuestas de error](evidencia/crud-http.json), [pruebas Maven y JAR](evidencia/maven.txt) y [consulta PostgreSQL](evidencia/postgresql.txt).
 - [Flujo local](evidencia/flujo-6.json) y corridas Swarm [base](evidencia/swarm/base.json) y [escalada](evidencia/swarm/escalada.json), con [réplicas iniciales](evidencia/swarm/replicas-base.txt) y [escaladas](evidencia/swarm/replicas-escaladas.txt).
