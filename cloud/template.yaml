@@ -57,7 +57,7 @@ Resources:
   PublicarVenta:
     Type: AWS::Serverless::Function
     Properties:
-      Role: arn:aws:iam::765340807539:role/LabRole
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'
       Handler: flujo.producir
       Timeout: 10
       Environment:
@@ -75,7 +75,7 @@ Resources:
   ProxyServicios:
     Type: AWS::Serverless::Function
     Properties:
-      Role: arn:aws:iam::765340807539:role/LabRole
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'
       Handler: flujo.proxy
       Timeout: 12
       Environment:
@@ -95,7 +95,7 @@ Resources:
   ProcesarVenta:
     Type: AWS::Serverless::Function
     Properties:
-      Role: arn:aws:iam::765340807539:role/LabRole
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'
       Handler: flujo.consumir
       Timeout: 20
       Environment:

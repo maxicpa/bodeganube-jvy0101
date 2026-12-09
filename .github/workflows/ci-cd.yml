@@ -1,7 +1,7 @@
 name: BodegaNube EP3
 on:
   push:
-    branches: [main]
+    branches: [main, feature/eft-evidencias]
   pull_request:
   workflow_dispatch:
 
@@ -40,6 +40,9 @@ jobs:
           done
           exit 1
       - run: ./scripts/prueba-10.ps1
+        shell: pwsh
+      - name: Verificar CRUD y respuestas de error de la EFT
+        run: ./scripts/verificar-eft.ps1
         shell: pwsh
       - uses: actions/upload-artifact@v4
         with:

@@ -1,11 +1,19 @@
-# BodegaNube – Microservicios
+# BodegaNube
 
-Evaluación Parcial 3 de JVY0101 (Java: Diseño y Construcción de Soluciones nativas en Nube, Duoc UC).
+Evaluación Final Transversal de JVY0101 (Java: Diseño y Construcción de Soluciones nativas en Nube, Duoc UC).
 
-- [Prueba 10](docs/PRUEBA-10.md)
-- [CI/CD, Docker Swarm y despliegue en AWS](docs/DESPLIEGUE-EP3.md)
+BodegaNube es una plataforma de bodega y despacho para comercios. Recibe ventas de un canal externo, reserva el stock, prepara las órdenes para picking y registra el despacho con su número de seguimiento.
 
-BodegaNube es una plataforma de bodega y despacho para comercios: recibe las ventas de un canal externo, reserva el stock, deja las órdenes listas para el picking y registra el despacho con un número de seguimiento. Está hecha con cuatro microservicios en Spring Boot, cada uno con su propia base de datos PostgreSQL.
+## Entrega EFT
+
+- [Evidencias de las pruebas](docs/eft/README.md)
+- [Guía de verificación local](docs/VERIFICACION-EFT.md)
+- [GitHub Actions](https://github.com/maxicpa/bodeganube-jvy0101/actions)
+- [Despliegue en AWS y Docker Swarm](docs/DESPLIEGUE-EP3.md)
+
+## Microservicios
+
+Cada servicio Spring Boot tiene su propia base de datos PostgreSQL.
 
 | Microservicio | Puerto | Base de datos | Qué hace |
 |---|---|---|---|
@@ -33,6 +41,7 @@ Requisitos del ensayo local en Windows. Docker Desktop con contenedores Linux y 
 docker compose up --build -d
 docker compose ps
 ./scripts/prueba-10.ps1
+./scripts/verificar-eft.ps1
 ```
 
 Docker Compose construye los cuatro servicios y levanta PostgreSQL, el gateway, ElasticMQ y el consumidor. El único puerto publicado es `127.0.0.1:8080`. Las compilaciones Maven directas requieren Java 21 y Maven 3.9 o superior.
@@ -117,9 +126,11 @@ Los valores por defecto son solo para desarrollo local. `DEMO_OPERARIO_PASSWORD`
 
 ## Pruebas
 
-Cada servicio tiene pruebas unitarias con JUnit 5 y Mockito. Se ejecutan con `mvn test` (o dentro de `mvn package`).
+Cada servicio tiene pruebas unitarias con JUnit 5 y Mockito. Se ejecutan con `mvn test` o con `mvn verify`. El recorrido [de extremo a extremo](docs/PRUEBA-10.md) y la [prueba CRUD de la EFT](docs/VERIFICACION-EFT.md) se ejecutan en GitHub Actions.
 
 ## Trabajo con Git
 
-- `main`: versión estable. `develop`: integración. `feature/<servicio>-<tema>`: una rama por funcionalidad.
-- Mensajes de commit cortos y descriptivos, por ejemplo `feat(ordenes): evitar órdenes duplicadas por externalId`.
+- `main` contiene la base estable de la EFT.
+- `develop` se utiliza para integrar los cambios.
+- `feature/eft-evidencias` mantiene el enlace compartido de la EFT. Para cambios nuevos se usan ramas `feature/<tema>`.
+- Las etiquetas `ep3` y `eft-base` identifican el código de cada hito.

@@ -10,6 +10,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 $raiz = Split-Path -Parent $PSScriptRoot
 $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
 $stack = "ie15-$id"
+$proyectoBuild = 'bodeganube-eft-swarm'
 $salida = Join-Path $raiz "evidencia/swarm-$id"
 $base = "http://127.0.0.1:$Puerto"
 $entorno = @{
@@ -69,10 +70,10 @@ try {
         [Environment]::SetEnvironmentVariable($clave, $entorno[$clave])
     }
 
-    docker compose build auth-service inventario-service ordenes-service picking-service gateway
-    docker compose pull postgres cola
+    docker compose -p $proyectoBuild build auth-service inventario-service ordenes-service picking-service gateway
+    docker compose -p $proyectoBuild pull postgres cola
     foreach ($svc in 'auth-service', 'inventario-service', 'ordenes-service', 'picking-service', 'gateway') {
-        docker tag "bodeganube-ep3-$($svc):latest" "$($env:IMAGE_REPO)/$($svc):$env:IMAGE_TAG"
+        docker tag "$proyectoBuild-$($svc):latest" "$($env:IMAGE_REPO)/$($svc):$env:IMAGE_TAG"
     }
 
     $null = New-Item -ItemType Directory -Force -Path $salida

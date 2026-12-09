@@ -1,0 +1,184 @@
+{
+  "prueba": "IE15 / Prueba 10",
+  "resultado": "OK",
+  "utc": "2026-12-09T03:12:52.9801649Z",
+  "gateway": "http://127.0.0.1:18085",
+  "sku": "EP3-2881afa93e2e",
+  "simple": {
+    "tracking": "BN-20261209-496E112E",
+    "ms": 3976,
+    "externalId": "2881afa93e2e-simple",
+    "ordenId": 9,
+    "messageId": "ee512e1a-6c08-4d3a-b76d-1eee2f12bac4"
+  },
+  "carga": {
+    "msHastaLaReserva": 2409,
+    "publicaciones": [
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-1",
+        "messageId": "09a12fa6-d860-4b83-b8e7-c2caf747ff0e"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-2",
+        "messageId": "f6e94d68-7042-4e81-a2fd-a6aa24c4a2f1"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-5",
+        "messageId": "dc405dd8-d1a4-4ca2-86ab-0e5adb26c502"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-3",
+        "messageId": "2f40ca4f-a3aa-4a19-918c-2c0cba83f240"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-4",
+        "messageId": "0982cf60-ffc2-48b1-b100-f375a6476e45"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-6",
+        "messageId": "c6abfd40-b8be-4023-974e-359c4bd627d0"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-7",
+        "messageId": "0caa4704-6047-4787-9852-bd15928db56b"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-8",
+        "messageId": "0a59008a-dbf3-4318-9fb3-9db162b96f61"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-9",
+        "messageId": "7add9c9e-3db7-4e9f-915f-b6057a4bb0e5"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-12",
+        "messageId": "c71bd2ad-21af-4ebb-8212-4efc32f348e3"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-10",
+        "messageId": "c87a4cbe-a9c2-48e9-9713-56d145662c70"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-simple",
+        "messageId": "ee512e1a-6c08-4d3a-b76d-1eee2f12bac4"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "2881afa93e2e-carga-11",
+        "messageId": "d8f71775-049b-4ae8-966d-cc4c2bafad53"
+      }
+    ],
+    "ventas": 12,
+    "despachos": [
+      {
+        "id": 21,
+        "externalId": "2881afa93e2e-carga-4",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-98C659D6"
+      },
+      {
+        "id": 20,
+        "externalId": "2881afa93e2e-carga-11",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-B8B68A0D"
+      },
+      {
+        "id": 19,
+        "externalId": "2881afa93e2e-carga-10",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-D72C34AA"
+      },
+      {
+        "id": 18,
+        "externalId": "2881afa93e2e-carga-7",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-E1090842"
+      },
+      {
+        "id": 17,
+        "externalId": "2881afa93e2e-carga-9",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-811BBBFC"
+      },
+      {
+        "id": 16,
+        "externalId": "2881afa93e2e-carga-6",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-125A224A"
+      },
+      {
+        "id": 15,
+        "externalId": "2881afa93e2e-carga-12",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-3C8B3D43"
+      },
+      {
+        "id": 14,
+        "externalId": "2881afa93e2e-carga-5",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-72DA23E3"
+      },
+      {
+        "id": 13,
+        "externalId": "2881afa93e2e-carga-8",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-C1337087"
+      },
+      {
+        "id": 12,
+        "externalId": "2881afa93e2e-carga-3",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-9A1F262A"
+      },
+      {
+        "id": 11,
+        "externalId": "2881afa93e2e-carga-2",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-65D27F61"
+      },
+      {
+        "id": 10,
+        "externalId": "2881afa93e2e-carga-1",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-67EF45DF"
+      }
+    ]
+  },
+  "sinStock": {
+    "estado": "SIN_STOCK",
+    "externalId": "2881afa93e2e-sin-stock",
+    "ordenId": 22,
+    "messageId": "46affda8-b7a0-4a44-8c8c-1cef53184370"
+  },
+  "stockFinal": {
+    "stockDisponible": 1,
+    "stockReservado": 0
+  },
+  "avisosProcesados": 14,
+  "msTotal": 11794
+}

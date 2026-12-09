@@ -24,7 +24,7 @@ FIFO usa un grupo por externalId para serializar entregas de la misma venta y pr
 - Prepara una VPC con subredes accesibles por las Lambdas y las instancias Linux de Swarm. Instala Docker Engine y SSM Agent en el manager. Registra el manager en Systems Manager con un perfil de instancia que incluya AmazonSSMManagedInstanceCore. Los hosts deben poder llegar a SSM y descargar imágenes de GHCR y Docker Hub.
 - Permite TCP 8080 en el manager solo desde el grupo de seguridad de Lambda. Permite entre nodos TCP 2377, TCP/UDP 7946 y UDP 4789. Los puertos de PostgreSQL y Java quedan en la red overlay.
 - En el manager, crea /etc/bodeganube.env con permisos 0600 y sintaxis shell. Define DB_PASSWORD, JWT_SECRET (mínimo 32 bytes), INTERNAL_KEY, WEBHOOK_TOKEN, DEMO_OPERARIO_PASSWORD y DEMO_COMERCIO_PASSWORD. Usa valores propios y comillas simples para los valores. Las claves demo se aplican al inicializar una base vacía.
-- Crea el rol OIDC para GitHub Actions y limita su confianza a refs/heads/main de tu repositorio. Dale permisos para SAM/CloudFormation, el bucket de artefactos y la ejecución y consulta de comandos SSM en el manager elegido.
+- En AWS Academy, comprueba que el rol LabRole esté disponible en la cuenta del laboratorio. La plantilla resuelve su ARN con la cuenta y partición del despliegue. La sesión temporal de AWS Academy debe tener permisos para SAM/CloudFormation, los artefactos y el manager gestionado por SSM.
 
 ## Inicializar Swarm
 
@@ -39,7 +39,7 @@ Ejecuta el comando con el token de worker en una segunda máquina. Si agregas ma
 
 ## Activar CI/CD
 
-Configura en GitHub Actions AWS_ROLE_ARN, AWS_REGION, SWARM_INSTANCE_ID, SWARM_ORIGIN (por ejemplo http://10.0.1.15:8080), LAMBDA_SUBNET_IDS y LAMBDA_SECURITY_GROUP_IDS (IDs separados por comas). Configura los secretos WEBHOOK_TOKEN, INTERNAL_KEY, DEMO_OPERARIO_PASSWORD y DEMO_COMERCIO_PASSWORD con los mismos valores del manager.
+Configura en GitHub Actions AWS_REGION, SWARM_INSTANCE_ID, SWARM_ORIGIN (por ejemplo http://10.0.1.15:8080), LAMBDA_SUBNET_IDS y LAMBDA_SECURITY_GROUP_IDS (IDs separados por comas). Carga las credenciales temporales de AWS Academy en AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY y AWS_SESSION_TOKEN como secretos del repositorio. Actualízalos al abrir una sesión nueva. WEBHOOK_TOKEN, INTERNAL_KEY, DEMO_OPERARIO_PASSWORD y DEMO_COMERCIO_PASSWORD deben coincidir con los valores del manager.
 
 El workflow ejecuta pruebas Maven, levanta el entorno local, ejecuta la prueba 10 y guarda el JSON. Con el rol AWS configurado en main, publica cinco imágenes con el SHA del commit, provisiona API Gateway/SQS/Lambda con SAM, despliega por SSM y prueba la URL pública. Haz visibles las cinco imágenes de GHCR para que los nodos puedan descargarlas. Para imágenes privadas, autentica el registry en el manager y agrega --with-registry-auth al despliegue. Si es la primera publicación, vuelve a ejecutar el job de despliegue después de ajustar la visibilidad.
 

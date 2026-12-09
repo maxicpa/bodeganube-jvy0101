@@ -1,0 +1,2 @@
+GitHub Actions YAML: actionlint OK
+Plantilla AWS SAM: cfn-lint OK

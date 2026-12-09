@@ -1,0 +1,9 @@
+ID             NAME                               MODE         REPLICAS   IMAGE                                         PORTS
+imwmiobra9su   ie15-26087998_auth-service         replicated   1/1        bodeganube-ie15/auth-service:26087998
+uygrv5ogrlof   ie15-26087998_cola                 replicated   1/1        softwaremill/elasticmq-native:1.6.14
+v1dzx61qd376   ie15-26087998_gateway              replicated   1/1        bodeganube-ie15/gateway:26087998              *:18085->8080/tcp
+fbq00i8kuhvp   ie15-26087998_inventario-service   replicated   1/1        bodeganube-ie15/inventario-service:26087998
+um7shrhs7eny   ie15-26087998_ordenes-service      replicated   2/2        bodeganube-ie15/ordenes-service:26087998
+jtm77sy56mai   ie15-26087998_picking-service      replicated   1/1        bodeganube-ie15/picking-service:26087998
+w5q81uukl5sm   ie15-26087998_postgres             replicated   1/1        postgres:16
+xpt2ka3huhmk   ie15-26087998_worker               replicated   2/2        bodeganube-ie15/gateway:26087998
