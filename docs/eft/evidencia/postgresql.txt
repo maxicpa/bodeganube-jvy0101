@@ -1,0 +1,11 @@
+ current_database | current_schema
+------------------+----------------
+ inventario_db    | public
+(1 row)
+
+  table_name
+---------------
+ productos
+ reserva_items
+ reservas
+(3 rows)

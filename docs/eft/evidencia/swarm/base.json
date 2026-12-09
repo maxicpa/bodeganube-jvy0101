@@ -1,0 +1,112 @@
+{
+  "prueba": "IE15 / Prueba 10",
+  "resultado": "OK",
+  "utc": "2026-12-09T03:12:01.9005983Z",
+  "gateway": "http://127.0.0.1:18085",
+  "sku": "EP3-3217061f59e3",
+  "simple": {
+    "tracking": "BN-20261209-33FD9771",
+    "ms": 6494,
+    "externalId": "3217061f59e3-simple",
+    "ordenId": 1,
+    "messageId": "f3687b0b-4b0e-485a-8330-f3fe6b3076f6"
+  },
+  "carga": {
+    "msHastaLaReserva": 2257,
+    "publicaciones": [
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "3217061f59e3-carga-1",
+        "messageId": "4af8d649-4ab8-458b-94db-213de685ed02"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "3217061f59e3-carga-2",
+        "messageId": "66bbd470-645a-48b3-948e-9b8ab974251e"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "3217061f59e3-carga-3",
+        "messageId": "09a9130f-a0b9-45d3-8d5b-576178af5627"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "3217061f59e3-carga-4",
+        "messageId": "e690eab9-12b9-47a1-820b-ddf504f3c8ff"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "3217061f59e3-carga-5",
+        "messageId": "dacc3dfb-1b36-4fd9-b664-07343bc4d78d"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "3217061f59e3-carga-6",
+        "messageId": "293aebf2-7e10-462d-998b-83bfcfad0cd9"
+      },
+      {
+        "codigo": 202,
+        "estado": "ENCOLADO",
+        "externalId": "3217061f59e3-simple",
+        "messageId": "f3687b0b-4b0e-485a-8330-f3fe6b3076f6"
+      }
+    ],
+    "ventas": 6,
+    "despachos": [
+      {
+        "id": 7,
+        "externalId": "3217061f59e3-carga-4",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-16C57E06"
+      },
+      {
+        "id": 6,
+        "externalId": "3217061f59e3-carga-3",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-3B58C58A"
+      },
+      {
+        "id": 5,
+        "externalId": "3217061f59e3-carga-2",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-B9030287"
+      },
+      {
+        "id": 4,
+        "externalId": "3217061f59e3-carga-5",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-09B4B0B8"
+      },
+      {
+        "id": 3,
+        "externalId": "3217061f59e3-carga-6",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-6B355B9B"
+      },
+      {
+        "id": 2,
+        "externalId": "3217061f59e3-carga-1",
+        "estado": "DESPACHADA",
+        "trackingNumber": "BN-20261209-6DAF766B"
+      }
+    ]
+  },
+  "sinStock": {
+    "estado": "SIN_STOCK",
+    "externalId": "3217061f59e3-sin-stock",
+    "ordenId": 8,
+    "messageId": "eec688e1-b556-44bd-835a-8af0f0e25016"
+  },
+  "stockFinal": {
+    "stockDisponible": 1,
+    "stockReservado": 0
+  },
+  "avisosProcesados": 8,
+  "msTotal": 16881
+}

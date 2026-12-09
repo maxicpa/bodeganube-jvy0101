@@ -5,6 +5,7 @@ Evaluación Final Transversal de JVY0101 (Java: Diseño y Construcción de Soluc
 - [Prueba 10](docs/PRUEBA-10.md)
 - [CI/CD, Docker Swarm y despliegue en AWS](docs/DESPLIEGUE-EP3.md)
 - [Verificación de la EFT](docs/VERIFICACION-EFT.md)
+- [Diagrama y evidencias de la entrega final](docs/eft/README.md)
 
 BodegaNube es una plataforma de bodega y despacho para comercios: recibe las ventas de un canal externo, reserva el stock, deja las órdenes listas para el picking y registra el despacho con un número de seguimiento. Está hecha con cuatro microservicios en Spring Boot, cada uno con su propia base de datos PostgreSQL.
 

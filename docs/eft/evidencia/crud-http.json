@@ -1,0 +1,95 @@
+{
+  "fechaUtc": "2026-12-09T03:09:09.1476849Z",
+  "baseUrl": "http://127.0.0.1:18080",
+  "producto": {
+    "id": 5,
+    "sku": "EFT-faa24acccec54d1b98bf8625edcd94c0"
+  },
+  "resultado": "OK",
+  "casos": [
+    {
+      "caso": "Rechazo sin autenticación",
+      "metodo": "GET",
+      "ruta": "/api/productos",
+      "http": 401
+    },
+    {
+      "caso": "Autenticación de operario",
+      "metodo": "POST",
+      "ruta": "/api/auth/login",
+      "http": 200
+    },
+    {
+      "caso": "Autenticación de comercio",
+      "metodo": "POST",
+      "ruta": "/api/auth/login",
+      "http": 200
+    },
+    {
+      "caso": "Comercio sin permiso de escritura",
+      "metodo": "POST",
+      "ruta": "/api/productos",
+      "http": 403
+    },
+    {
+      "caso": "Cuerpo con campos inválidos",
+      "metodo": "POST",
+      "ruta": "/api/productos",
+      "http": 400
+    },
+    {
+      "caso": "Crear producto",
+      "metodo": "POST",
+      "ruta": "/api/productos",
+      "http": 201
+    },
+    {
+      "caso": "Leer producto en solicitud independiente",
+      "metodo": "GET",
+      "ruta": "/api/productos/5",
+      "http": 200
+    },
+    {
+      "caso": "Rechazo por SKU duplicado",
+      "metodo": "POST",
+      "ruta": "/api/productos",
+      "http": 409
+    },
+    {
+      "caso": "Actualizar producto",
+      "metodo": "PUT",
+      "ruta": "/api/productos/5",
+      "http": 200
+    },
+    {
+      "caso": "Comprobar el cambio en otra solicitud",
+      "metodo": "GET",
+      "ruta": "/api/productos/5",
+      "http": 200
+    },
+    {
+      "caso": "Eliminar el producto",
+      "metodo": "DELETE",
+      "ruta": "/api/productos/5",
+      "http": 204
+    },
+    {
+      "caso": "Confirmar que la baja se aplicó",
+      "metodo": "GET",
+      "ruta": "/api/productos/5",
+      "http": 404
+    },
+    {
+      "caso": "Consulta de Órdenes",
+      "metodo": "GET",
+      "ruta": "/api/ordenes",
+      "http": 200
+    },
+    {
+      "caso": "Consulta de Picking",
+      "metodo": "GET",
+      "ruta": "/api/despachos",
+      "http": 200
+    }
+  ]
+}
