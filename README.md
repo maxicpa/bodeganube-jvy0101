@@ -134,3 +134,7 @@ Cada servicio tiene pruebas unitarias con JUnit 5 y Mockito. Se ejecutan con `mv
 - `develop` se utiliza para integrar los cambios.
 - `feature/eft-evidencias` mantiene el enlace compartido de la EFT. Para cambios nuevos se usan ramas `feature/<tema>`.
 - Las etiquetas `ep3` y `eft-base` identifican el código de cada hito.
+
+## Diagrama del sistema
+
+[Ver la arquitectura actualizada desde la Evaluación 1](docs/eft/Arquitectura-BodegaNube.png) · [Fuente editable](docs/eft/Arquitectura-BodegaNube.mmd)

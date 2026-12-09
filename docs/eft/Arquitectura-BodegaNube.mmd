@@ -1,0 +1,53 @@
+flowchart LR
+  subgraph EXT["ENTRADAS"]
+    direction TB
+    SHOP["Canal externo<br/>Webhook"]
+    COM["Comercio<br/>consulta sus órdenes"]
+    OP["Operario<br/>picking y despacho"]
+  end
+
+  subgraph SEC["ACCESO SEGURO"]
+    API["Amazon API Gateway<br/>Entrada HTTPS"]
+    PROXY["Lambda ProxyServicios<br/>Solicitudes de la API"]
+    API --> PROXY
+  end
+  subgraph ASY["INGRESO ASÍNCRONO"]
+    PUB["Lambda PublicarVenta<br/>Valida token del webhook"]
+    SQS["Amazon SQS FIFO<br/>Ventas pendientes"]
+    LAM["Lambda ProcesarVenta<br/>Envía la venta a Órdenes"]
+    DLQ["SQS DLQ FIFO<br/>Mensajes fallidos"]
+    PUB --> SQS --> LAM
+    SQS -. "tras 4 recepciones fallidas" .-> DLQ
+  end
+  subgraph MS["MICROSERVICIOS PRIVADOS · DOCKER SWARM"]
+    GW["Gateway privado"]
+    AUTH["Autenticación y Usuarios<br/>JWT y roles<br/>BD Usuarios"]
+    ORD["Órdenes<br/>Idempotencia y estados<br/>BD Órdenes"]
+    INV["Inventario<br/>Catálogo y reservas<br/>BD Inventario"]
+    PICK["Picking y Despacho<br/>Seguimiento<br/>BD Despachos"]
+    GW --> AUTH & ORD & INV & PICK
+    ORD -->|reserva stock| INV
+    PICK -->|consulta y actualiza estado| ORD
+    PICK -->|confirma la reserva| INV
+  end
+  OP & COM -->|HTTPS| API
+  SHOP -->|webhook HTTPS| API
+  API -->|POST ventas| PUB
+  PROXY --> GW
+  LAM -->|callback interno| GW
+  OBS["CloudWatch · Logs de las funciones Lambda"]
+  PAT["Webhook · HTTP 202 tras encolar<br/>Órdenes · evita duplicados por externalId"]
+  LAM -.- OBS
+  PUB -.- PAT
+  classDef actor fill:#FFF7D6,stroke:#B7791F,color:#111827;
+  classDef security fill:#FDE8E8,stroke:#C53030,color:#111827;
+  classDef aws fill:#E8F1FF,stroke:#2563EB,color:#111827;
+  classDef service fill:#E7F7ED,stroke:#15803D,color:#111827;
+  classDef monitor fill:#E0F2FE,stroke:#0284C7,color:#111827;
+  classDef note fill:#F3F4F6,stroke:#6B7280,color:#111827;
+  class SHOP,COM,OP actor;
+  class GW security;
+  class API,PROXY,PUB,SQS,LAM,DLQ aws;
+  class AUTH,ORD,INV,PICK service;
+  class OBS monitor;
+  class PAT note;
