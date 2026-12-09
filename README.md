@@ -1,9 +1,10 @@
 # BodegaNube – Microservicios
 
-Evaluación Parcial 3 de JVY0101 (Java: Diseño y Construcción de Soluciones nativas en Nube, Duoc UC).
+Evaluación Final Transversal de JVY0101 (Java: Diseño y Construcción de Soluciones nativas en Nube, Duoc UC).
 
 - [Prueba 10](docs/PRUEBA-10.md)
 - [CI/CD, Docker Swarm y despliegue en AWS](docs/DESPLIEGUE-EP3.md)
+- [Verificación de la EFT](docs/VERIFICACION-EFT.md)
 
 BodegaNube es una plataforma de bodega y despacho para comercios: recibe las ventas de un canal externo, reserva el stock, deja las órdenes listas para el picking y registra el despacho con un número de seguimiento. Está hecha con cuatro microservicios en Spring Boot, cada uno con su propia base de datos PostgreSQL.
 
@@ -33,6 +34,7 @@ Requisitos del ensayo local en Windows. Docker Desktop con contenedores Linux y 
 docker compose up --build -d
 docker compose ps
 ./scripts/prueba-10.ps1
+./scripts/verificar-eft.ps1
 ```
 
 Docker Compose construye los cuatro servicios y levanta PostgreSQL, el gateway, ElasticMQ y el consumidor. El único puerto publicado es `127.0.0.1:8080`. Las compilaciones Maven directas requieren Java 21 y Maven 3.9 o superior.
